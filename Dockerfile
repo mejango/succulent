@@ -31,6 +31,9 @@ RUN npm run build
 
 FROM base AS runner
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
+# Bounds the server's memory so sustained load cannot grow it toward the container's limit:
+# two glibc malloc arenas instead of eight per core, and a 2 GB V8 heap.
+ENV MALLOC_ARENA_MAX=2 NODE_OPTIONS=--max-old-space-size=2048
 RUN groupadd --system --gid 1001 nodejs && useradd --system --uid 1001 --gid nodejs --home-dir /app nextjs
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
